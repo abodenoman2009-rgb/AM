@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0f1115;
+  --pan: #161922;
+  --pan2: #1f2430;
+  --tile: #1a1e28;
+  --tile-hover: #242a38;
+  --tile-sel: #232938;
+  --tile-sel-border: #ffffff;
+  --chip-active-bg: #ffffff;
+  --chip-active-ink: #0f1115;
+  --stage: #0c0f15;
+  --header-bg: rgba(15, 17, 21, 0.95);
+  --sheet-bg: rgba(20, 24, 34, 0.96);
+  --ink: #f8fafc;
+  --mut: #8e98ad;
+  --acc: #00d2e6;
+  --acc-soft: rgba(0, 210, 230, 0.14);
+  --acc2: #ffb347;
+  --on: #041d21;
+  --line: #272d3c;
+  --wave: #495268;
+  --wsel: #00d2e6;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f3f6fb;
+  --pan: #ffffff;
+  --pan2: #e7eef6;
+  --tile: #eef3f9;
+  --tile-hover: #dfeaf5;
+  --tile-sel: #dff6f9;
+  --tile-sel-border: #008ca0;
+  --chip-active-bg: #0f172a;
+  --chip-active-ink: #ffffff;
+  --stage: #e9eff7;
+  --header-bg: rgba(255, 255, 255, 0.94);
+  --sheet-bg: rgba(255, 255, 255, 0.97);
+  --ink: #0f172a;
+  --mut: #475569;
+  --acc: #009db0;
+  --acc-soft: rgba(0, 157, 176, 0.14);
+  --acc2: #d97706;
+  --on: #ffffff;
+  --line: #cbd5e1;
+  --wave: #94a3b8;
+  --wsel: #009db0;
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.12);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  background-color: var(--bg);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Tajawal", system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.font-mono-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(20px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tileFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 210, 230, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(0, 210, 230, 0);
+  }
+}
+
+.animate-tile-flash {
+  animation: tileFlash 0.32s ease-out;
+}
+
+/* Vertical EQ faders (used exclusively inside «الموازن» sheet) */
+.eq-vertical-wrap {
+  position: relative;
+  width: 100%;
+  height: 96px;
+  overflow: hidden;
+}
+
+input[type="range"].sada-range-vert {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 90px;
+  height: 44px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].sada-range-vert::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pan2);
+}
+
+input[type="range"].sada-range-vert::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  margin-top: -8px;
+  border: 3px solid var(--acc);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+input[type="range"].sada-range-vert::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pan2);
+}
+
+input[type="range"].sada-range-vert::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid var(--acc);
+}

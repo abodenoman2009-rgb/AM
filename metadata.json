@@ -1,0 +1,6 @@
+{
+  "name": "ستوديو صدى",
+  "description": "محرر صوتي احترافي يعمل مباشرة على جهازك لتطبيق التأثيرات والموازن والصدى والقص وتصدير MP3.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
