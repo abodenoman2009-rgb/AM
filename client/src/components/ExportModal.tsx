@@ -5,6 +5,7 @@ import { formatBytes, formatTime } from '../utils/clientUtils';
 
 interface ExportModalProps {
   isOpen: boolean;
+  isOnline?: boolean;
   mediaType: 'audio' | 'video';
   format: ExportFormat;
   mp3Bitrate: Mp3Bitrate;
@@ -25,6 +26,7 @@ interface ExportModalProps {
 
 export function ExportModal({
   isOpen,
+  isOnline = true,
   mediaType,
   format,
   mp3Bitrate,
@@ -59,7 +61,7 @@ export function ExportModal({
       aria-label="التصدير والحفظ"
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4"
     >
-      <div className="animate-sheet-up w-full max-w-xl rounded-t-2xl border border-[var(--line)] bg-[var(--pan)] p-4 shadow-2xl sm:rounded-2xl">
+      <div className="animate-sheet-up w-full max-w-xl rounded-t-2xl border border-[var(--line)] bg-[var(--pan)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-2xl sm:rounded-2xl sm:pb-4">
         <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
           <div>
             <h2 className="text-base font-extrabold text-[var(--ink)]">التصدير والحفظ</h2>
@@ -163,9 +165,18 @@ export function ExportModal({
             </div>
           )}
 
+          {!isOnline && (
+            <div
+              role="alert"
+              className="mb-3 rounded-xl border border-[var(--acc2)]/40 bg-[var(--acc2)]/10 px-3 py-2 text-xs font-bold text-[var(--ink)]"
+            >
+              أنت حالياً دون اتصال بالإنترنت — ستتوفر معالجة الخادم بمجرد عودة الاتصال.
+            </div>
+          )}
+
           <button
             type="button"
-            disabled={isExporting || exceedsLimit}
+            disabled={isExporting || exceedsLimit || !isOnline}
             onClick={onExport}
             className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--acc)] px-5 py-3 text-sm font-extrabold text-[var(--on)] transition-opacity hover:opacity-95 disabled:opacity-55"
           >

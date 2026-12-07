@@ -1,5 +1,6 @@
 import { Eye, Moon, Redo2, Search, Sun, Undo2, Waves, X } from 'lucide-react';
 import type { ExportFormat, Mp3Bitrate } from '@shared/effects';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface TopBarProps {
   hasMedia: boolean;
@@ -51,22 +52,25 @@ export function TopBar({
 
   if (!hasMedia) {
     return (
-      <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--header-bg)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
-          <div className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--header-bg)] pt-[env(safe-area-inset-top,0px)] backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-2 px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span
-              className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--acc)] text-[var(--on)]"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--acc)] text-[var(--on)]"
               aria-hidden="true"
             >
               <Waves className="h-5 w-5" />
             </span>
-            <span className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
+            <span className="truncate text-lg font-extrabold tracking-tight text-[var(--ink)]">
               ستوديو صدى
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[var(--mut)]">محرر الصوت والفيديو</span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="hidden text-xs font-bold text-[var(--mut)] sm:inline">
+              محرر الصوت والفيديو
+            </span>
+            <PWAInstallButton />
             <button
               type="button"
               onClick={onToggleTheme}
@@ -87,7 +91,7 @@ export function TopBar({
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--header-bg)] backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--header-bg)] pt-[env(safe-area-inset-top,0px)] backdrop-blur-md">
       <div className="mx-auto flex min-h-[52px] max-w-xl items-center justify-between gap-1 overflow-x-auto no-scrollbar px-2 py-1 sm:px-3">
         {/* Right side (RTL Start): Close + Undo/Redo + Compare Hold */}
         <div className="flex items-center gap-1 shrink-0">
@@ -190,6 +194,8 @@ export function TopBar({
               <Moon className="h-3.5 w-3.5 text-[var(--acc)]" aria-hidden="true" />
             )}
           </button>
+
+          <PWAInstallButton compact />
         </div>
 
         {/* Left side (RTL End): Prominent Cyan Export CTA */}

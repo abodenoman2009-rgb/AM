@@ -60,19 +60,48 @@ async function startServer() {
 
   if (serverConfig.nodeEnv === 'production') {
     if (fs.existsSync(clientDistDir)) {
-      app.use(express.static(clientDistDir));
+      app.use(
+        express.static(clientDistDir, {
+          setHeaders(res, filePath) {
+            if (filePath.endsWith('sw.js') || filePath.endsWith('manifest.json')) {
+              res.setHeader('Cache-Control', 'no-cache');
+            }
+          },
+        })
+      );
       app.get('/{*splat}', (_req: Request, res: Response) => {
         res.sendFile(path.join(clientDistDir, 'index.html'));
       });
     }
   } else if (!serverConfig.separateVite) {
+    const enableHmr = process.env.ENABLE_HMR === 'true' && process.env.DISABLE_HMR !== 'true';
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       configFile: path.resolve(clientRoot, 'vite.config.ts'),
       server: {
         middlewareMode: true,
-        hmr: process.env.DISABLE_HMR !== 'true',
+        hmr: enableHmr,
+        ws: enableHmr ? undefined : false,
       },
+      plugins: enableHmr
+        ? []
+        : [
+            {
+              name: 'disable-vite-client-ws',
+              transform(code: string, id: string) {
+                if (id.includes('vite/dist/client/client.mjs')) {
+                  return {
+                    code: code.replace(
+                      'transport.connect(createHMRHandler(handleMessage));',
+                      '/* hmr disabled */'
+                    ),
+                    map: null,
+                  };
+                }
+                return null;
+              },
+            },
+          ],
       appType: 'spa',
     });
     app.use(vite.middlewares);

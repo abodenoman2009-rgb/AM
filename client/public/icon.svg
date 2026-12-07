@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sada-wave" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#ffb347" />
+      <stop offset="52%" stop-color="#00d2e6" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0f1115" />
+  <path
+    d="M120 318 C126 196, 200 144, 266 154 C326 164, 378 214, 392 310"
+    fill="none"
+    stroke="#00d2e6"
+    stroke-opacity="0.32"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+  <path
+    d="M142 324 C156 266, 178 240, 196 242 C214 244, 224 282, 236 276 C248 270, 262 152, 276 154 C290 156, 304 288, 322 290 C340 292, 348 220, 364 222 C380 224, 392 308, 404 328"
+    fill="none"
+    stroke="url(#sada-wave)"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#glow)"
+  />
+</svg>

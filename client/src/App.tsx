@@ -38,7 +38,9 @@ import { EditorWorkspace } from './components/EditorWorkspace';
 import { ExportModal } from './components/ExportModal';
 import { HeroUpload } from './components/HeroUpload';
 import { MediaStage } from './components/MediaStage';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { TopBar } from './components/TopBar';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
 
 interface StudioSnapshot {
   activeFilterId: string;
@@ -110,8 +112,26 @@ function loadTheme(): 'dark' | 'light' {
   }
 }
 
+function loadCachedLimits(): ServerLimits {
+  if (typeof window === 'undefined') return DEFAULT_LIMITS;
+  try {
+    const raw = window.localStorage.getItem('sada-limits-v1');
+    if (!raw) return DEFAULT_LIMITS;
+    const parsed = JSON.parse(raw) as Partial<ServerLimits>;
+    if (
+      typeof parsed.maxDurationSeconds === 'number' &&
+      typeof parsed.maxFileMb === 'number'
+    ) {
+      return { ...DEFAULT_LIMITS, ...parsed };
+    }
+    return DEFAULT_LIMITS;
+  } catch {
+    return DEFAULT_LIMITS;
+  }
+}
+
 export default function App() {
-  const [limits, setLimits] = useState<ServerLimits>(DEFAULT_LIMITS);
+  const [limits, setLimits] = useState<ServerLimits>(loadCachedLimits);
 
   // Loaded media state
   const [hasMedia, setHasMedia] = useState(false);
@@ -206,6 +226,10 @@ export default function App() {
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-theme', theme);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', theme === 'light' ? '#f3f6fb' : '#0f1115');
+      }
     }
     try {
       window.localStorage.setItem('sada-theme-v1', theme);
@@ -214,12 +238,25 @@ export default function App() {
     }
   }, [theme]);
 
-  useEffect(() => {
+  const syncWithServer = useCallback(() => {
     fetchServerHealth()
       .then((res) => {
-        if (res.limits) setLimits(res.limits);
+        if (res.limits) {
+          setLimits(res.limits);
+          try {
+            window.localStorage.setItem('sada-limits-v1', JSON.stringify(res.limits));
+          } catch {
+            // Ignore storage errors
+          }
+        }
       })
       .catch(() => undefined);
+  }, []);
+
+  const { isOnline, justReconnected } = useOnlineStatus(syncWithServer);
+
+  useEffect(() => {
+    syncWithServer();
 
     return () => {
       pollCancelRef.current = true;
@@ -228,7 +265,7 @@ export default function App() {
       if (downloadCleanupTimerRef.current) window.clearTimeout(downloadCleanupTimerRef.current);
       if (activeJobIdRef.current) void deleteJobOnServer(activeJobIdRef.current);
     };
-  }, []);
+  }, [syncWithServer]);
 
   const ensureAudioGraph = useCallback(() => {
     if (!ctxRef.current) {
@@ -1030,7 +1067,7 @@ export default function App() {
   const selectedSpan = Math.max(0, studio.trim.end - studio.trim.start);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] pb-8 text-[var(--ink)]">
+    <div className="min-h-[100dvh] bg-[var(--bg)] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] text-[var(--ink)]">
       <TopBar
         hasMedia={hasMedia}
         mediaType={mediaType}
@@ -1195,6 +1232,7 @@ export default function App() {
 
       <ExportModal
         isOpen={isExportModalOpen}
+        isOnline={isOnline}
         mediaType={mediaType}
         format={exportFormat}
         mp3Bitrate={mp3Bitrate}
@@ -1212,6 +1250,8 @@ export default function App() {
         onDownloaded={handleDownloadedCleanup}
         onDeleteServerFile={(id) => void handleDeleteServerFile(id)}
       />
+
+      <OfflineIndicator isOnline={isOnline} justReconnected={justReconnected} />
     </div>
   );
 }

@@ -62,7 +62,7 @@ export function AdjustSheet({
       role="dialog"
       aria-modal="false"
       aria-label={`ضبط ${effect.name}`}
-      className="animate-sheet-up fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl rounded-t-2xl border-t border-[var(--line)] bg-[var(--sheet-bg)] px-3.5 pt-2.5 pb-4 shadow-[0_-12px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+      className="animate-sheet-up fixed inset-x-0 bottom-0 z-40 mx-auto max-w-xl rounded-t-2xl border-t border-[var(--line)] bg-[var(--sheet-bg)] px-3.5 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] shadow-[0_-12px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl"
     >
       {/* Top Drag Handle Pill */}
       <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[var(--line)]" aria-hidden="true" />
